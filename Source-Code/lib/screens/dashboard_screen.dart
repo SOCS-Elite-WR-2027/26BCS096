@@ -2,200 +2,146 @@ import 'package:flutter/material.dart';
 
 import '../models/app_module.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_shell.dart';
 
-/// Main dashboard screen opened from the Home page "Get Started" CTA
-/// or via the module navigation area.
+/// Main overview dashboard opened from "Get Started" or the Dashboard route.
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({
-    super.key,
-    this.initialModule = AppModule.dashboard,
-  });
-
-  static const String routeName = '/dashboard';
-
-  final AppModule initialModule;
+  const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('SurveyorSight Dashboard'),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: <Widget>[
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppTheme.borderColor),
-              ),
-              child: Row(
+    return AppShell(
+      activeModule: AppModule.dashboard,
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: <Widget>[
+          Text(
+            'Field Overview',
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: AppTheme.textSecondary,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
+            ),
+          ),
+          const SizedBox(height: 10),
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final int columns = constraints.maxWidth >= 600 ? 4 : 2;
+              const double spacing = 12;
+              final double tileWidth =
+                  (constraints.maxWidth - spacing * (columns - 1)) / columns;
+
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
                 children: <Widget>[
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      initialModule.icon,
-                      color: AppTheme.primaryColor,
+                  SizedBox(
+                    width: tileWidth,
+                    child: const _MetricTile(
+                      label: 'Projects',
+                      value: '0',
+                      icon: Icons.folder_outlined,
                     ),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          initialModule.title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: AppTheme.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          initialModule.subtitle,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                      ],
+                  SizedBox(
+                    width: tileWidth,
+                    child: const _MetricTile(
+                      label: 'GPS Points',
+                      value: '0',
+                      icon: Icons.pin_drop_outlined,
+                    ),
+                  ),
+                  SizedBox(
+                    width: tileWidth,
+                    child: const _MetricTile(
+                      label: 'Measurements',
+                      value: '0',
+                      icon: Icons.straighten_outlined,
+                    ),
+                  ),
+                  SizedBox(
+                    width: tileWidth,
+                    child: const _MetricTile(
+                      label: 'Reports',
+                      value: '0',
+                      icon: Icons.summarize_outlined,
                     ),
                   ),
                 ],
-              ),
+              );
+            },
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'Quick Access',
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: AppTheme.textSecondary,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
             ),
-            const SizedBox(height: 20),
-            Text(
-              'Field Overview',
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: AppTheme.textSecondary,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
-              ),
-            ),
-            const SizedBox(height: 10),
-            const Row(
-              children: <Widget>[
-                Expanded(
-                  child: _MetricTile(
-                    label: 'Active Surveys',
-                    value: '0',
-                    icon: Icons.assignment_outlined,
-                  ),
-                ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: _MetricTile(
-                    label: 'Benchmarks',
-                    value: '0',
-                    icon: Icons.pin_drop_outlined,
-                  ),
-                ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: _MetricTile(
-                    label: 'Reports',
-                    value: '0',
-                    icon: Icons.summarize_outlined,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Workspace Modules',
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: AppTheme.textSecondary,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
-              ),
-            ),
-            const SizedBox(height: 10),
-            ...AppModule.mainModules.map(
-              (AppModule module) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Material(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  child: InkWell(
+          ),
+          const SizedBox(height: 10),
+          ...AppModule.mainModules
+              .where((AppModule m) => m.id != AppModule.dashboard.id)
+              .map(
+                (AppModule module) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Material(
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
-                    onTap: () {
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute<void>(
-                          builder: (_) => DashboardScreen(initialModule: module),
+                    child: InkWell(
+                      key: Key('quick-${module.id}'),
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => Navigator.of(context)
+                          .pushReplacementNamed(module.route),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
                         ),
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: module.id == initialModule.id
-                              ? AppTheme.secondaryColor
-                              : AppTheme.borderColor,
-                          width: module.id == initialModule.id ? 1.5 : 1,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppTheme.borderColor),
                         ),
-                      ),
-                      child: Row(
-                        children: <Widget>[
-                          Icon(
-                            module.icon,
-                            color: module.id == initialModule.id
-                                ? AppTheme.secondaryColor
-                                : AppTheme.primaryColor,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  module.title,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    color: AppTheme.textPrimary,
-                                    fontWeight: FontWeight.w600,
+                        child: Row(
+                          children: <Widget>[
+                            Icon(module.icon, color: AppTheme.primaryColor),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    module.title,
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      color: AppTheme.textPrimary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  module.subtitle,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: AppTheme.textSecondary,
+                                  Text(
+                                    module.subtitle,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: AppTheme.textSecondary,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          Icon(
-                            module.id == initialModule.id
-                                ? Icons.check_circle
-                                : Icons.chevron_right,
-                            color: module.id == initialModule.id
-                                ? AppTheme.secondaryColor
-                                : AppTheme.textSecondary,
-                            size: 20,
-                          ),
-                        ],
+                            const Icon(
+                              Icons.chevron_right,
+                              color: AppTheme.textSecondary,
+                              size: 20,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -217,7 +163,7 @@ class _MetricTile extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),

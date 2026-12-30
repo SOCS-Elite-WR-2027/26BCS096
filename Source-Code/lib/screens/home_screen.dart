@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../models/app_module.dart';
 import '../theme/app_theme.dart';
-import 'dashboard_screen.dart';
 
 /// Welcoming home page for SurveyorSight featuring branding, a concise
 /// land-surveying description, the "Get Started" CTA, and module navigation.
@@ -15,12 +14,8 @@ class HomeScreen extends StatelessWidget {
       'A focused land-surveying companion for capturing parcel boundaries, '
       'benchmark elevations, and site observations in the field.';
 
-  void _openDashboard(BuildContext context, [AppModule module = AppModule.dashboard]) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => DashboardScreen(initialModule: module),
-      ),
-    );
+  void _openModule(BuildContext context, [AppModule module = AppModule.dashboard]) {
+    Navigator.of(context).pushNamed(module.route);
   }
 
   @override
@@ -71,7 +66,7 @@ class HomeScreen extends StatelessWidget {
             _HeroCard(
               title: appTitle,
               description: appDescription,
-              onGetStarted: () => _openDashboard(context),
+              onGetStarted: () => _openModule(context, AppModule.dashboard),
             ),
             const SizedBox(height: 16),
             const _CapabilitiesStrip(),
@@ -87,7 +82,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 TextButton(
-                  onPressed: () => _openDashboard(context),
+                  onPressed: () => _openModule(context, AppModule.dashboard),
                   child: const Text('Open Dashboard'),
                 ),
               ],
@@ -109,7 +104,7 @@ class HomeScreen extends StatelessWidget {
                       width: itemWidth,
                       child: _ModuleNavCard(
                         module: module,
-                        onTap: () => _openDashboard(context, module),
+                        onTap: () => _openModule(context, module),
                       ),
                     );
                   }).toList(),
