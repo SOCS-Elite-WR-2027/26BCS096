@@ -2,6 +2,28 @@
 
 ---
 
+## [81dbc88] - 2026-12-30 13:35:37 IST
+
+- **Progression**: `31b562b` --> `20eb674` --> `81dbc88`
+- **Old Commit Hash**: `31b562b`
+- **New Commit Hash**: `81dbc88`
+- **Timestamp (IST)**: `2026-12-30 13:35:37 IST`
+- **Commit Message**: `Add application navigation`
+
+### Progression Summary
+Unified SurveyorSight navigation around six consistent modules and routes: Dashboard, Projects, GPS Points, Map, Measurements, and Reports.
+Added the responsive `AppShell` with a persistent `NavigationRail` on wide screens (`>= 720px`) and a `Drawer` plus horizontal chip strip on compact screens.
+Created dedicated module screens for Projects, GPS Points, Map, Measurements, and Reports, and updated Dashboard, HomeScreen, and `main.dart` named routes.
+Expanded widget tests to verify Home module links, wide-screen `NavigationRail` switching, compact-screen `Drawer` navigation, and active-state indicators.
+
+### Keylogger Report
+No keylogger log recorded for this session in `setup/keylogger/Windows/logs/`.
+Only the `.gitkeep` placeholder file is present in the logs directory at commit time.
+No keystroke activity could be compared against the committed navigation changes.
+Run `setup/keylogger/Windows/check.ps1` to confirm logging status before future sessions.
+
+---
+
 ## [31b562b] - 2026-12-30 12:27:18 IST
 
 - **Progression**: `98c88be` --> `31b562b`
