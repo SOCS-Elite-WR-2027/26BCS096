@@ -1,0 +1,11 @@
+{
+  "name": "SurveyorSight",
+  "short_name": "SurveyorSight",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0F4C5C",
+  "theme_color": "#0F4C5C",
+  "description": "SurveyorSight - Field survey inspection and management mobile app.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}
