@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'screens/dashboard_screen.dart';
 import 'screens/home_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -17,7 +18,11 @@ class SurveyorSightApp extends StatelessWidget {
       title: 'SurveyorSight',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const HomeScreen(),
+      initialRoute: HomeScreen.routeName,
+      routes: <String, WidgetBuilder>{
+        HomeScreen.routeName: (_) => const HomeScreen(),
+        DashboardScreen.routeName: (_) => const DashboardScreen(),
+      },
     );
   }
 }
