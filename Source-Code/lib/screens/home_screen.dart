@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/app_module.dart';
-import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
+import '../widgets/design_system.dart';
 
 /// Welcoming home page for SurveyorSight featuring branding, a concise
 /// land-surveying description, the "Get Started" CTA, and module navigation.
@@ -14,7 +15,10 @@ class HomeScreen extends StatelessWidget {
       'A focused land-surveying companion for capturing parcel boundaries, '
       'benchmark elevations, and site observations in the field.';
 
-  void _openModule(BuildContext context, [AppModule module = AppModule.dashboard]) {
+  void _openModule(
+    BuildContext context, [
+    AppModule module = AppModule.dashboard,
+  ]) {
     Navigator.of(context).pushNamed(module.route);
   }
 
@@ -24,32 +28,35 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 16,
+        titleSpacing: AppSpacing.lg,
         title: const Row(
           children: <Widget>[
             Icon(Icons.terrain_outlined, size: 24),
-            SizedBox(width: 10),
+            SizedBox(width: AppSpacing.sm + 2),
             Text(
               appTitle,
-              style: TextStyle(fontWeight: FontWeight.w700),
+              style: TextStyle(fontWeight: FontWeight.w800),
             ),
           ],
         ),
         actions: <Widget>[
           Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.only(right: AppSpacing.lg),
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md - 2,
+                  vertical: AppSpacing.xs,
+                ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.16),
-                  borderRadius: BorderRadius.circular(20),
+                  color: Colors.white.withOpacity(0.18),
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
                 ),
                 child: const Text(
                   'FIELD TOOL',
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
                     color: Colors.white,
                   ),
@@ -60,86 +67,87 @@ class HomeScreen extends StatelessWidget {
         ],
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: <Widget>[
-            _HeroCard(
-              title: appTitle,
-              description: appDescription,
-              onGetStarted: () => _openModule(context, AppModule.dashboard),
-            ),
-            const SizedBox(height: 16),
-            const _CapabilitiesStrip(),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text(
-                  'Main Modules',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: AppTheme.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => _openModule(context, AppModule.dashboard),
-                  child: const Text('Open Dashboard'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints constraints) {
-                final int crossAxisCount = constraints.maxWidth >= 600 ? 3 : 2;
-                const double spacing = 12;
-                final double itemWidth =
-                    (constraints.maxWidth - spacing * (crossAxisCount - 1)) /
-                        crossAxisCount;
+        child: ResponsiveContentContainer(
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final double width = constraints.maxWidth;
+              final EdgeInsets padding = AppBreakpoints.pagePadding(width);
+              final int columns = AppBreakpoints.moduleColumns(width);
+              final double contentWidth = width - padding.horizontal;
+              const double spacing = AppSpacing.md;
+              final double itemWidth =
+                  (contentWidth - spacing * (columns - 1)) / columns;
 
-                return Wrap(
-                  spacing: spacing,
-                  runSpacing: spacing,
-                  children: AppModule.mainModules.map((AppModule module) {
-                    return SizedBox(
-                      width: itemWidth,
-                      child: _ModuleNavCard(
-                        module: module,
-                        onTap: () => _openModule(context, module),
-                      ),
-                    );
-                  }).toList(),
-                );
-              },
-            ),
-            const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.borderColor),
-              ),
-              child: const Row(
+              return ListView(
+                padding: padding,
                 children: <Widget>[
-                  Icon(
-                    Icons.info_outline,
-                    size: 18,
-                    color: AppTheme.primaryColor,
+                  _HeroCard(
+                    title: appTitle,
+                    description: appDescription,
+                    onGetStarted: () => _openModule(context, AppModule.dashboard),
                   ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Select Get Started or any module above to enter your surveying workspace.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppTheme.textSecondary,
+                  const SizedBox(height: AppSpacing.lg),
+                  const _CapabilitiesStrip(),
+                  const SizedBox(height: AppSpacing.xxl),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Text(
+                        'Main Modules',
+                        style: theme.textTheme.titleMedium,
                       ),
+                      TextButton(
+                        onPressed: () =>
+                            _openModule(context, AppModule.dashboard),
+                        child: const Text('Open Dashboard'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: spacing,
+                    runSpacing: spacing,
+                    children: AppModule.mainModules.map((AppModule module) {
+                      return SizedBox(
+                        width: itemWidth,
+                        child: _ModuleNavCard(
+                          module: module,
+                          onTap: () => _openModule(context, module),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  const SurveyCard(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.info_outline,
+                          size: 20,
+                          color: AppColors.primary,
+                        ),
+                        SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Text(
+                            'Select Get Started or any module above to enter your surveying workspace.',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
-              ),
-            ),
-          ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -162,20 +170,20 @@ class _HeroCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
 
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.xxl),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadii.hero,
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: <Color>[
-            AppTheme.primaryColor,
-            AppTheme.primaryDark,
+            AppColors.primary,
+            AppColors.primaryDark,
           ],
         ),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppTheme.primaryDark.withOpacity(0.18),
+            color: AppColors.primaryDark.withOpacity(0.2),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -185,45 +193,46 @@ class _HeroCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md - 2,
+              vertical: AppSpacing.xs + 1,
+            ),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.14),
-              borderRadius: BorderRadius.circular(20),
+              color: Colors.white.withOpacity(0.16),
+              borderRadius: BorderRadius.circular(AppRadii.pill),
             ),
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Icon(Icons.explore_outlined, size: 14, color: Colors.white),
-                SizedBox(width: 6),
+                SizedBox(width: AppSpacing.xs + 2),
                 Text(
                   'Land Surveying Workspace',
                   style: TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                     color: Colors.white,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           Text(
             'Welcome to $title',
-            style: theme.textTheme.headlineSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.2,
+            style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white),
+          ),
+          const SizedBox(height: AppSpacing.sm + 2),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Text(
+              description,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: Colors.white.withOpacity(0.92),
+              ),
             ),
           ),
-          const SizedBox(height: 10),
-          Text(
-            description,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: Colors.white.withOpacity(0.9),
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 22),
+          const SizedBox(height: AppSpacing.xxl),
           ElevatedButton.icon(
             onPressed: onGetStarted,
             icon: const Icon(Icons.arrow_forward_rounded, size: 18),
@@ -240,17 +249,15 @@ class _CapabilitiesStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.borderColor),
+    return const SurveyCard(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md + 2,
       ),
-      child: const Wrap(
+      child: Wrap(
         alignment: WrapAlignment.spaceAround,
-        spacing: 16,
-        runSpacing: 8,
+        spacing: AppSpacing.lg,
+        runSpacing: AppSpacing.sm,
         children: <Widget>[
           _CapabilityBadge(
             icon: Icons.my_location_outlined,
@@ -284,14 +291,14 @@ class _CapabilityBadge extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Icon(icon, size: 18, color: AppTheme.secondaryColor),
-        const SizedBox(width: 6),
+        Icon(icon, size: 18, color: AppColors.secondary),
+        const SizedBox(width: AppSpacing.xs + 2),
         Text(
           label,
           style: const TextStyle(
             fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
           ),
         ),
       ],
@@ -312,55 +319,38 @@ class _ModuleNavCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
 
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppTheme.borderColor),
+    return SurveyCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft,
+              borderRadius: BorderRadius.circular(AppRadii.sm + 2),
+            ),
+            child: Icon(
+              module.icon,
+              color: AppColors.primary,
+              size: 20,
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  module.icon,
-                  color: AppTheme.primaryColor,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                module.title,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: AppTheme.textPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                module.subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppTheme.textSecondary,
-                  height: 1.3,
-                ),
-              ),
-            ],
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            module.title,
+            style: theme.textTheme.titleSmall,
           ),
-        ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            module.subtitle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
       ),
     );
   }

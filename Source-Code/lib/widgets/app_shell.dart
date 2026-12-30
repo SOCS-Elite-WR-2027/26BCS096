@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../models/app_module.dart';
-import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
+import 'design_system.dart';
 
 /// Shared responsive navigation shell used across all six SurveyorSight modules.
 ///
-/// - Wide screens (`>= 720px`): displays a persistent [NavigationRail].
-/// - Compact screens (`< 720px`): displays a [Drawer] and a compact horizontal
-///   module switcher bar so every route stays reachable with clear active state.
+/// - Mobile (`< 720px`): [Drawer] + compact horizontal [ChoiceChip] switcher.
+/// - Tablet (`720–1023px`): compact [NavigationRail].
+/// - Desktop (`>= 1024px`): extended [NavigationRail] with full labels.
 class AppShell extends StatelessWidget {
   const AppShell({
     super.key,
@@ -15,8 +16,6 @@ class AppShell extends StatelessWidget {
     required this.body,
     this.actions,
   });
-
-  static const double wideBreakpoint = 720;
 
   final AppModule activeModule;
   final Widget body;
@@ -37,7 +36,9 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final bool isWide = constraints.maxWidth >= wideBreakpoint;
+        final double width = constraints.maxWidth;
+        final bool useRail = width >= AppBreakpoints.navRailMin;
+        final bool isDesktop = AppBreakpoints.isDesktop(width);
 
         return Scaffold(
           appBar: AppBar(
@@ -52,7 +53,7 @@ class AppShell extends StatelessWidget {
               ),
             ],
           ),
-          drawer: isWide
+          drawer: useRail
               ? null
               : _AppDrawer(
                   activeModule: activeModule,
@@ -65,11 +66,12 @@ class AppShell extends StatelessWidget {
                     _goHome(context);
                   },
                 ),
-          body: isWide
+          body: useRail
               ? Row(
                   children: <Widget>[
                     _SideNavRail(
                       activeModule: activeModule,
+                      isExtended: isDesktop,
                       onSelectModule: (AppModule module) =>
                           _navigateTo(context, module),
                       onGoHome: () => _goHome(context),
@@ -77,9 +79,13 @@ class AppShell extends StatelessWidget {
                     const VerticalDivider(
                       width: 1,
                       thickness: 1,
-                      color: AppTheme.borderColor,
+                      color: AppColors.border,
                     ),
-                    Expanded(child: SafeArea(child: body)),
+                    Expanded(
+                      child: SafeArea(
+                        child: ResponsiveContentContainer(child: body),
+                      ),
+                    ),
                   ],
                 )
               : Column(
@@ -92,9 +98,14 @@ class AppShell extends StatelessWidget {
                     const Divider(
                       height: 1,
                       thickness: 1,
-                      color: AppTheme.borderColor,
+                      color: AppColors.border,
                     ),
-                    Expanded(child: SafeArea(top: false, child: body)),
+                    Expanded(
+                      child: SafeArea(
+                        top: false,
+                        child: ResponsiveContentContainer(child: body),
+                      ),
+                    ),
                   ],
                 ),
         );
@@ -106,11 +117,13 @@ class AppShell extends StatelessWidget {
 class _SideNavRail extends StatelessWidget {
   const _SideNavRail({
     required this.activeModule,
+    required this.isExtended,
     required this.onSelectModule,
     required this.onGoHome,
   });
 
   final AppModule activeModule;
+  final bool isExtended;
   final ValueChanged<AppModule> onSelectModule;
   final VoidCallback onGoHome;
 
@@ -118,40 +131,65 @@ class _SideNavRail extends StatelessWidget {
   Widget build(BuildContext context) {
     return NavigationRail(
       key: const Key('app-nav-rail'),
-      backgroundColor: Colors.white,
+      extended: isExtended,
+      backgroundColor: AppColors.surface,
       selectedIndex: AppModule.indexOf(activeModule),
-      labelType: NavigationRailLabelType.all,
-      indicatorColor: AppTheme.secondaryColor.withOpacity(0.16),
-      selectedIconTheme: const IconThemeData(color: AppTheme.secondaryColor),
+      labelType: isExtended
+          ? NavigationRailLabelType.none
+          : NavigationRailLabelType.all,
+      indicatorColor: AppColors.secondarySoft,
+      selectedIconTheme: const IconThemeData(color: AppColors.secondary),
       selectedLabelTextStyle: const TextStyle(
-        color: AppTheme.primaryColor,
+        color: AppColors.primary,
         fontWeight: FontWeight.w700,
-        fontSize: 12,
+        fontSize: 13,
       ),
-      unselectedIconTheme: const IconThemeData(color: AppTheme.textSecondary),
+      unselectedIconTheme: const IconThemeData(color: AppColors.textSecondary),
       unselectedLabelTextStyle: const TextStyle(
-        color: AppTheme.textSecondary,
+        color: AppColors.textSecondary,
         fontWeight: FontWeight.w500,
-        fontSize: 12,
+        fontSize: 13,
       ),
       onDestinationSelected: (int index) =>
           onSelectModule(AppModule.mainModules[index]),
-      leading: const Padding(
-        padding: EdgeInsets.symmetric(vertical: 12),
-        child: Icon(
-          Icons.terrain_outlined,
-          color: AppTheme.primaryColor,
-          size: 28,
+      leading: Padding(
+        padding: EdgeInsets.symmetric(
+          vertical: AppSpacing.md,
+          horizontal: isExtended ? AppSpacing.md : 0,
         ),
+        child: isExtended
+            ? const Row(
+                children: <Widget>[
+                  Icon(
+                    Icons.terrain_outlined,
+                    color: AppColors.primary,
+                    size: 26,
+                  ),
+                  SizedBox(width: AppSpacing.sm),
+                  Text(
+                    'SurveyorSight',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              )
+            : const Icon(
+                Icons.terrain_outlined,
+                color: AppColors.primary,
+                size: 28,
+              ),
       ),
       trailing: Expanded(
         child: Align(
           alignment: Alignment.bottomCenter,
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: IconButton(
               tooltip: 'Back to Home',
-              icon: const Icon(Icons.home_outlined, color: AppTheme.primaryColor),
+              icon: const Icon(Icons.home_outlined, color: AppColors.primary),
               onPressed: onGoHome,
             ),
           ),
@@ -183,13 +221,16 @@ class _CompactModuleStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       key: const Key('app-compact-nav'),
-      color: Colors.white,
-      height: 52,
+      color: AppColors.surface,
+      height: 54,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
         itemCount: AppModule.mainModules.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (BuildContext context, int index) {
           final AppModule module = AppModule.mainModules[index];
           final bool isActive = module.id == activeModule.id;
@@ -200,17 +241,17 @@ class _CompactModuleStrip extends StatelessWidget {
             avatar: Icon(
               isActive ? module.activeIcon : module.icon,
               size: 16,
-              color: isActive ? Colors.white : AppTheme.primaryColor,
+              color: isActive ? Colors.white : AppColors.primary,
             ),
             selected: isActive,
             showCheckmark: false,
-            selectedColor: AppTheme.primaryColor,
-            backgroundColor: AppTheme.surfaceBackground,
+            selectedColor: AppColors.primary,
+            backgroundColor: AppColors.background,
             side: BorderSide(
-              color: isActive ? AppTheme.primaryColor : AppTheme.borderColor,
+              color: isActive ? AppColors.primary : AppColors.border,
             ),
             labelStyle: TextStyle(
-              color: isActive ? Colors.white : AppTheme.textPrimary,
+              color: isActive ? Colors.white : AppColors.textPrimary,
               fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
               fontSize: 13,
             ),
@@ -237,25 +278,25 @@ class _AppDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Drawer(
       key: const Key('app-nav-drawer'),
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       child: SafeArea(
         child: Column(
           children: <Widget>[
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              color: AppTheme.primaryColor,
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              color: AppColors.primary,
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Icon(Icons.terrain_outlined, color: Colors.white, size: 32),
-                  SizedBox(height: 10),
+                  SizedBox(height: AppSpacing.md),
                   Text(
                     'SurveyorSight',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 20,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   SizedBox(height: 2),
@@ -263,7 +304,7 @@ class _AppDrawer extends StatelessWidget {
                     'Field Surveying Workspace',
                     style: TextStyle(
                       color: Colors.white70,
-                      fontSize: 12,
+                      fontSize: 13,
                     ),
                   ),
                 ],
@@ -271,36 +312,35 @@ class _AppDrawer extends StatelessWidget {
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 children: <Widget>[
                   ...AppModule.mainModules.map((AppModule module) {
                     final bool isActive = module.id == activeModule.id;
 
                     return Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
+                        horizontal: AppSpacing.sm,
                         vertical: 2,
                       ),
                       child: ListTile(
                         key: Key('drawer-${module.id}'),
                         selected: isActive,
-                        selectedTileColor:
-                            AppTheme.secondaryColor.withOpacity(0.12),
+                        selectedTileColor: AppColors.secondarySoft,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: AppRadii.button,
                         ),
                         leading: Icon(
                           isActive ? module.activeIcon : module.icon,
                           color: isActive
-                              ? AppTheme.secondaryColor
-                              : AppTheme.primaryColor,
+                              ? AppColors.secondary
+                              : AppColors.primary,
                         ),
                         title: Text(
                           module.title,
                           style: TextStyle(
                             color: isActive
-                                ? AppTheme.primaryColor
-                                : AppTheme.textPrimary,
+                                ? AppColors.primary
+                                : AppColors.textPrimary,
                             fontWeight:
                                 isActive ? FontWeight.w700 : FontWeight.w500,
                           ),
@@ -308,7 +348,7 @@ class _AppDrawer extends StatelessWidget {
                         trailing: isActive
                             ? const Icon(
                                 Icons.check_circle,
-                                color: AppTheme.secondaryColor,
+                                color: AppColors.secondary,
                                 size: 18,
                               )
                             : null,
@@ -316,18 +356,22 @@ class _AppDrawer extends StatelessWidget {
                       ),
                     );
                   }),
-                  const Divider(height: 20),
+                  const Divider(height: AppSpacing.xl),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                     child: ListTile(
                       key: const Key('drawer-home'),
                       leading: const Icon(
                         Icons.home_outlined,
-                        color: AppTheme.textSecondary,
+                        color: AppColors.textSecondary,
                       ),
                       title: const Text(
                         'Home',
-                        style: TextStyle(color: AppTheme.textPrimary),
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                       onTap: onGoHome,
                     ),

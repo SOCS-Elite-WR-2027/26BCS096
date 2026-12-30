@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/app_module.dart';
-import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/design_system.dart';
 
 /// Projects workspace route (`/projects`).
 class ProjectsScreen extends StatelessWidget {
@@ -110,90 +111,85 @@ class _ModulePlaceholderScreen extends StatelessWidget {
 
     return AppShell(
       activeModule: module,
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: <Widget>[
-          Text(
-            sectionHeading,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: AppTheme.textPrimary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            module.subtitle,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: AppTheme.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppTheme.borderColor),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    module.activeIcon,
-                    color: AppTheme.primaryColor,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  emptyTitle,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: AppTheme.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  emptyDescription,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppTheme.textSecondary,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: highlights
-                      .map(
-                        (String item) => Chip(
-                          label: Text(
-                            item,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppTheme.primaryColor,
-                              fontWeight: FontWeight.w600,
+      body: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final EdgeInsets padding =
+              AppBreakpoints.pagePadding(constraints.maxWidth);
+
+          return ListView(
+            padding: padding,
+            children: <Widget>[
+              Text(sectionHeading, style: theme.textTheme.titleLarge),
+              const SizedBox(height: AppSpacing.xs),
+              Text(module.subtitle, style: theme.textTheme.bodySmall),
+              const SizedBox(height: AppSpacing.lg),
+              SurveyCard(
+                padding: const EdgeInsets.all(AppSpacing.xxl),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: AppColors.primarySoft,
+                        borderRadius: BorderRadius.circular(AppRadii.md),
+                      ),
+                      child: Icon(
+                        module.activeIcon,
+                        color: AppColors.primary,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Text(emptyTitle, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: AppSpacing.xs + 2),
+                    Text(emptyDescription, style: theme.textTheme.bodyMedium),
+                    const SizedBox(height: AppSpacing.lg),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: highlights
+                          .map(
+                            (String item) => Chip(
+                              label: Text(
+                                item,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              backgroundColor: AppColors.background,
+                              side: AppBorders.subtle,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
                             ),
-                          ),
-                          backgroundColor: AppTheme.surfaceBackground,
-                          side: const BorderSide(color: AppTheme.borderColor),
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                        ),
-                      )
-                      .toList(),
+                          )
+                          .toList(),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        SurveyDialog.confirm(
+                          context,
+                          title: '${module.title} Module',
+                          message:
+                              'This workspace is styled and ready for field data entry in an upcoming commit.',
+                          confirmLabel: 'OK',
+                          cancelLabel: 'Close',
+                          icon: module.activeIcon,
+                        );
+                      },
+                      icon: const Icon(Icons.info_outline, size: 18),
+                      label: const Text('Module Details'),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-        ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }

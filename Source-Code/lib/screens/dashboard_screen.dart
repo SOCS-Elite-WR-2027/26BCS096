@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/app_module.dart';
-import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/design_system.dart';
 
 /// Main overview dashboard opened from "Get Started" or the Dashboard route.
 class DashboardScreen extends StatelessWidget {
@@ -14,26 +15,28 @@ class DashboardScreen extends StatelessWidget {
 
     return AppShell(
       activeModule: AppModule.dashboard,
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: <Widget>[
-          Text(
-            'Field Overview',
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: AppTheme.textSecondary,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.4,
-            ),
-          ),
-          const SizedBox(height: 10),
-          LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              final int columns = constraints.maxWidth >= 600 ? 4 : 2;
-              const double spacing = 12;
-              final double tileWidth =
-                  (constraints.maxWidth - spacing * (columns - 1)) / columns;
+      body: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double width = constraints.maxWidth;
+          final EdgeInsets padding = AppBreakpoints.pagePadding(width);
+          final int columns = AppBreakpoints.metricColumns(width);
+          final double contentWidth = width - padding.horizontal;
+          const double spacing = AppSpacing.md;
+          final double tileWidth =
+              (contentWidth - spacing * (columns - 1)) / columns;
 
-              return Wrap(
+          return ListView(
+            padding: padding,
+            children: <Widget>[
+              Text(
+                'Field Overview',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: AppColors.textSecondary,
+                  letterSpacing: 0.4,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Wrap(
                 spacing: spacing,
                 runSpacing: spacing,
                 children: <Widget>[
@@ -70,68 +73,74 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ),
                 ],
-              );
-            },
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Quick Access',
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: AppTheme.textSecondary,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.4,
-            ),
-          ),
-          const SizedBox(height: 10),
-          ...AppModule.mainModules
-              .where((AppModule m) => m.id != AppModule.dashboard.id)
-              .map(
-                (AppModule module) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Material(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
-                      key: Key('quick-${module.id}'),
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: () => Navigator.of(context)
-                          .pushReplacementNamed(module.route),
-                      child: Container(
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+              Text(
+                'Module Status',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: AppColors.textSecondary,
+                  letterSpacing: 0.4,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              SurveyDataTable(
+                columns: const <String>['Module', 'Route', 'Records', 'Status'],
+                rows: AppModule.mainModules
+                    .where((AppModule m) => m.id != AppModule.dashboard.id)
+                    .map(
+                      (AppModule m) => <String>[
+                        m.title,
+                        m.route,
+                        '0',
+                        'Ready',
+                      ],
+                    )
+                    .toList(),
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+              Text(
+                'Quick Access',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: AppColors.textSecondary,
+                  letterSpacing: 0.4,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              ...AppModule.mainModules
+                  .where((AppModule m) => m.id != AppModule.dashboard.id)
+                  .map(
+                    (AppModule module) => Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: SurveyCard(
+                        key: Key('quick-${module.id}'),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.md,
                         ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppTheme.borderColor),
-                        ),
+                        onTap: () => Navigator.of(context)
+                            .pushReplacementNamed(module.route),
                         child: Row(
                           children: <Widget>[
-                            Icon(module.icon, color: AppTheme.primaryColor),
-                            const SizedBox(width: 12),
+                            Icon(module.icon, color: AppColors.primary),
+                            const SizedBox(width: AppSpacing.md),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
                                   Text(
                                     module.title,
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      color: AppTheme.textPrimary,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                    style: theme.textTheme.titleSmall,
                                   ),
                                   Text(
                                     module.subtitle,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: AppTheme.textSecondary,
-                                    ),
+                                    style: theme.textTheme.bodySmall,
                                   ),
                                 ],
                               ),
                             ),
                             const Icon(
                               Icons.chevron_right,
-                              color: AppTheme.textSecondary,
+                              color: AppColors.textSecondary,
                               size: 20,
                             ),
                           ],
@@ -139,9 +148,9 @@ class DashboardScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
-              ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -162,33 +171,23 @@ class _MetricTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.borderColor),
-      ),
+    return SurveyCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(icon, color: AppTheme.primaryColor, size: 20),
-          const SizedBox(height: 10),
+          Icon(icon, color: AppColors.primary, size: 22),
+          const SizedBox(height: AppSpacing.md),
           Text(
             value,
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: AppTheme.textPrimary,
-              fontWeight: FontWeight.w700,
-            ),
+            style: theme.textTheme.titleLarge,
           ),
           const SizedBox(height: 2),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: AppTheme.textSecondary,
-            ),
+            style: theme.textTheme.bodySmall,
           ),
         ],
       ),

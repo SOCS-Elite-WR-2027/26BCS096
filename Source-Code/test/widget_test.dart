@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:surveyor_sight/main.dart';
 import 'package:surveyor_sight/models/app_module.dart';
+import 'package:surveyor_sight/theme/app_theme.dart';
+import 'package:surveyor_sight/widgets/design_system.dart';
 
 void main() {
   testWidgets('Home page renders branding, description, CTA, and all 6 modules', (
@@ -19,10 +21,10 @@ void main() {
     }
   });
 
-  testWidgets('Tapping Get Started opens Dashboard with wide NavigationRail', (
+  testWidgets('Desktop layout uses extended NavigationRail and module table', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
       tester.view.resetPhysicalSize();
@@ -33,11 +35,32 @@ void main() {
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('app-nav-rail')), findsOneWidget);
+    final NavigationRail rail =
+        tester.widget<NavigationRail>(find.byKey(const Key('app-nav-rail')));
+    expect(rail.extended, isTrue);
+    expect(rail.selectedIndex, 0);
     expect(find.text('Field Overview'), findsOneWidget);
+    expect(find.text('Module Status'), findsOneWidget);
+    expect(find.byType(SurveyDataTable), findsOneWidget);
+  });
+
+  testWidgets('Tablet layout uses compact non-extended NavigationRail', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(768, 1024);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(const SurveyorSightApp());
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
 
     final NavigationRail rail =
         tester.widget<NavigationRail>(find.byKey(const Key('app-nav-rail')));
+    expect(rail.extended, isFalse);
     expect(rail.selectedIndex, 0);
   });
 
@@ -81,7 +104,7 @@ void main() {
     }
   });
 
-  testWidgets('Compact screen renders chip strip and Drawer navigation', (
+  testWidgets('Mobile layout renders chip strip and Drawer navigation', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -98,7 +121,6 @@ void main() {
     expect(find.byKey(const Key('app-compact-nav')), findsOneWidget);
     expect(find.byKey(const Key('app-nav-rail')), findsNothing);
 
-    // Navigate via Drawer to Measurements
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('app-nav-drawer')), findsOneWidget);
@@ -107,9 +129,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Distance, Bearing & Area'), findsOneWidget);
 
-    // Return home via Home icon button
+    // Verify reusable dialog opens cleanly from module details action
+    await tester.tap(find.text('Module Details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Measurements Module'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(const Key('nav-home')));
     await tester.pumpAndSettle();
     expect(find.text('Welcome to SurveyorSight'), findsOneWidget);
+  });
+
+  testWidgets('Reusable form, card, and table components render cleanly', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: const Scaffold(
+          body: SingleChildScrollView(
+            padding: EdgeInsets.all(16),
+            child: Column(
+              children: <Widget>[
+                SurveyCard(
+                  child: SurveyFormField(
+                    label: 'Point Label',
+                    hintText: 'e.g. BM-01',
+                    prefixIcon: Icons.pin_drop_outlined,
+                  ),
+                ),
+                SizedBox(height: 16),
+                SurveyDataTable(
+                  columns: <String>['ID', 'Elevation'],
+                  rows: <List<String>>[
+                    <String>['BM-01', '142.50 m'],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Point Label'), findsOneWidget);
+    expect(find.text('BM-01'), findsOneWidget);
+    expect(find.text('142.50 m'), findsOneWidget);
   });
 }
